@@ -12,6 +12,8 @@ Can food prices in Kenyan markets be forecast better than by assuming they stay 
 
 Pick a food and a market to see its price history, forecasts with likely ranges, and how accurate past forecasts were.
 
+Each month, a [scheduled job](.github/workflows/refresh.yml) downloads the latest prices, rebuilds the forecasts, checks them and updates the app. Every published forecast is kept and scored once the real price arrives.
+
 ![The web app showing retail maize prices and forecasts](images/app.png)
 
 ## Why it matters
@@ -26,6 +28,8 @@ Traders, county governments and aid agencies plan around food prices. A forecast
 - Compared methods on 2022 to 2023, then tested them on January 2024 to November 2026.
 
 ## Results
+
+These results use the copy of the data in `data/`, which does not change with the monthly updates.
 
 Average error as a percentage of the actual price, January 2024 to November 2026. Lower is better.
 
@@ -65,6 +69,7 @@ jupyter notebook notebooks/kenya_food_price_forecasting.ipynb
 | `notebooks/kenya_food_price_forecasting.ipynb` | The full analysis with explanations |
 | `src/food_prices.py` | Data cleaning, models and evaluation |
 | `src/build_app_data.py` | Rebuilds the files the app reads |
+| `.github/workflows/refresh.yml` | The monthly update |
 | `app/streamlit_app.py` | The web app |
 | `tests/` | Checks, including that no forecast uses future prices |
 | `data/` | The WFP data, its source and licence |

@@ -1,0 +1,39 @@
+name: Monthly refresh
+
+on:
+  schedule:
+    - cron: "17 6 5 * *"   # 5th of each month, 09:17 in Nairobi
+  workflow_dispatch:       # adds a "Run workflow" button
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Get the latest prices and rebuild the forecasts
+        run: python src/build_app_data.py --download
+      - name: Check the results before publishing
+        run: pytest
+      - name: Publish if anything changed
+        run: |
+          git add app/data
+          if git diff --cached --quiet; then
+            echo "No new prices"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Refresh prices and forecasts"
+            git push
+          fi

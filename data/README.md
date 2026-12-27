@@ -14,6 +14,6 @@
 | pricetype | Retail or wholesale |
 | price | Price in Kenyan shillings for that unit |
 
-The analysis converts prices to KSh per kg, keeps staple foods, and removes 11 unlikely values. The files in `app/data/` are derived from this file.
+The analysis converts prices to KSh per kg, keeps staple foods, and removes 11 unlikely values. The files in `app/data/` are derived from the same source.
 
-To update, download the latest file from the source, replace this one, and run `python src/build_app_data.py`.
+This copy stays fixed so the notebook results can be reproduced. The app uses newer prices, fetched each month by `python src/build_app_data.py --download`.

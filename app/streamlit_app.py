@@ -17,7 +17,8 @@ st.set_page_config(page_title="Kenya food price forecasts", page_icon="🌽", la
 def load():
     prices = pd.read_csv(DATA / "prices.csv", parse_dates=["month"])
     forecasts = pd.read_csv(DATA / "forecasts.csv", parse_dates=["origin", "target_month"])
-    return prices, forecasts, pd.read_csv(DATA / "accuracy.csv")
+    log = pd.read_csv(DATA / "forecast_log.csv", parse_dates=["origin", "target_month"])
+    return prices, forecasts, pd.read_csv(DATA / "accuracy.csv"), log
 
 
 def pick(frame, **values):
@@ -26,7 +27,7 @@ def pick(frame, **values):
     return frame
 
 
-prices, forecasts, accuracy = load()
+prices, forecasts, accuracy, log = load()
 
 st.title("Kenya food price forecasts")
 st.write(
@@ -99,6 +100,30 @@ with st.expander("How accurate are these forecasts?"):
         "80% of past prices for this food."
     )
 
+with st.expander("How have this app's own forecasts done?"):
+    st.write(
+        "Every forecast shown here is saved and never changed. "
+        "Once the real price is published, it is scored below, for all foods and markets together."
+    )
+    scored = log.dropna(subset=["actual"])
+    if scored.empty:
+        st.info(f"No forecast can be scored yet. The first ones were made from {log['origin'].max():%B %Y} prices.")
+    else:
+        scored = scored.assign(
+            error=100 * (scored["forecast"] / scored["actual"] - 1).abs(),
+            simple=100 * (scored["price"] / scored["actual"] - 1).abs(),
+            inside=100 * scored["actual"].between(scored["low"], scored["high"]),
+        )
+        record = scored.groupby("horizon").agg(
+            forecasts=("error", "size"), error=("error", "mean"), simple=("simple", "mean"), inside=("inside", "mean")
+        )
+        st.dataframe(
+            record.round(1).reset_index().set_axis(
+                ["Months ahead", "Forecasts scored", "Average error (%)",
+                 "Error if prices stayed the same (%)", "Inside the likely range (%)"], axis=1),
+            hide_index=True,
+        )
+
 with st.expander("See the prices as a table"):
     st.dataframe(
         history.rename("KSh per kg").rename_axis("Month").sort_index(ascending=False).reset_index(),
@@ -107,6 +132,7 @@ with st.expander("See the prices as a table"):
     )
 
 st.divider()
+st.caption(f"Prices up to {prices['month'].max():%B %Y}. Checked for new data every month.")
 st.caption(
     f"Data: [World Food Programme price database]({SOURCE}), via the Humanitarian Data Exchange, "
     "CC BY-IGO 3.0. Prices were converted to KSh per kg and unlikely values removed. "
