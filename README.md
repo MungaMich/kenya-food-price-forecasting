@@ -1,12 +1,14 @@
 # Forecasting staple food prices in Kenya
 
-Can food prices in Kenyan markets be forecast better than by assuming they stay the same? **One month ahead, yes, by a little. At 3 and 6 months, no method I tried clearly could.** This project tests that on World Food Programme data and puts the forecasts in a small web app.
+Can food prices in Kenyan markets be forecast better than by assuming they stay the same? **One month ahead, yes, by a little. At 3 and 6 months, no method I tried clearly could.** This project tests that on World Food Programme data and puts the forecasts in a small [web app](https://kenya-food-prices.streamlit.app/).
 
 ![Change in forecast error against the last price, by model and months ahead](images/model_vs_last_price.png)
 
 *Points left of zero beat the last recorded price. Bars are 95% intervals.*
 
 ## The app
+
+**[Open the live app](https://kenya-food-prices.streamlit.app/)**
 
 Pick a food and a market to see its price history, forecasts with likely ranges, and how accurate past forecasts were.
 
